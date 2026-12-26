@@ -5,3 +5,6 @@ node_modules/**
 tsconfig.json
 .gitignore
 **/*.map
+tray/**
+docs/**
+DESIGN.md
