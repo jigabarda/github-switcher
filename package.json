@@ -1,0 +1,49 @@
+{
+  "name": "github-account-switcher",
+  "displayName": "GitHub Account Switcher",
+  "description": "Switch GitHub CLI, git push, and commit identity together from the VS Code status bar.",
+  "version": "0.1.0",
+  "publisher": "local-tools",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "github-account-switcher.switchAccount",
+        "title": "GitHub Accounts: Switch Account"
+      },
+      {
+        "command": "github-account-switcher.addAccount",
+        "title": "GitHub Accounts: Add Account"
+      },
+      {
+        "command": "github-account-switcher.setIdentity",
+        "title": "GitHub Accounts: Set Commit Name and Email"
+      },
+      {
+        "command": "github-account-switcher.refreshAccounts",
+        "title": "GitHub Accounts: Refresh"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile",
+    "test": "npm run compile && node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.7.2"
+  }
+}
