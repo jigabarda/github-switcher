@@ -11,7 +11,7 @@ There are two versions: the **tray app**, described first, and the older [VS Cod
 - Windows 11
 - [Git](https://git-scm.com/download/win) and [GitHub CLI](https://cli.github.com/)
 
-The app uses GitHub CLI's stored sign-in and never reads or displays tokens.
+The app uses GitHub CLI's stored sign-in and never reads or displays tokens. It downloads public profile pictures from GitHub once a day and keeps them in `%LOCALAPPDATA%\GitHubAccountSwitcher`.
 
 ### Install
 
@@ -31,10 +31,11 @@ Windows puts new icons behind the **^** arrow. Drag the icon to the taskbar once
 
 ### Use
 
-- The icon is the active account's initial, on that account's own color. If two accounts share an initial, the second uses the first letter that differs.
+- The icon is the active account's GitHub profile picture, in a ring of that account's own color. Until the picture loads, it is the account's initial. If two accounts share an initial, the second uses the first letter that differs.
 - Click it and choose an account to switch.
 - An icon split in two colors with an exclamation mark means commits would be recorded as someone else. Click it to see why and fix it.
 - **Add an account** signs in through your browser with a one-time code, then switches to that account.
+- **Start with Windows** opens the app when you sign in to Windows. It is off until you turn it on.
 - **Commit name and email** sets the identity for the active account. Until you do, commits use the account's GitHub noreply address, which keeps your real email private.
 
 ### Check your projects too

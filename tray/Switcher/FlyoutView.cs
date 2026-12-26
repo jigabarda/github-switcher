@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
@@ -8,7 +9,9 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using Path = System.Windows.Shapes.Path;
 
 namespace Switcher
 {
@@ -95,18 +98,19 @@ namespace Switcher
             if (model.Rows.Count > 0)
             {
                 panel.Children.Add(Divider());
-                panel.Children.Add(MenuButton("Add an account", actions.AddAccount, !model.Busy));
+                panel.Children.Add(MenuButton("\uE8FA", "Add an account", actions.AddAccount, !model.Busy));
                 if (model.Rows.Any(row => row.Active))
                 {
-                    panel.Children.Add(MenuButton("Commit name and email", actions.EditIdentity, !model.Busy));
+                    panel.Children.Add(MenuButton("\uE70F", "Commit name and email", actions.EditIdentity, !model.Busy));
                 }
                 panel.Children.Add(Divider());
             }
-            var start = new ToggleButton { Content = "Start with Windows", IsChecked = model.StartsWithWindows };
+            var start = new ToggleButton { Content = Labelled("\uE770", "Start with Windows"), IsChecked = model.StartsWithWindows };
             start.SetResourceReference(FrameworkElement.StyleProperty, "SwitchRow");
+            AutomationProperties.SetName(start, "Start with Windows");
             start.Click += (_, _) => actions.SetStartWithWindows(start.IsChecked == true);
             panel.Children.Add(start);
-            panel.Children.Add(MenuButton("Quit", actions.Quit, true));
+            panel.Children.Add(MenuButton("\uE7E8", "Quit", actions.Quit, true));
             return panel;
         }
 
@@ -272,12 +276,33 @@ namespace Switcher
             return button;
         }
 
-        private static Button MenuButton(string label, Action run, bool enabled)
+        private static Button MenuButton(string glyph, string label, Action run, bool enabled)
         {
-            var button = new Button { Content = label, IsEnabled = enabled };
+            var button = new Button { Content = Labelled(glyph, label), IsEnabled = enabled };
+            AutomationProperties.SetName(button, label);
             button.SetResourceReference(FrameworkElement.StyleProperty, "Row");
             button.Click += (_, _) => run();
             return button;
+        }
+
+        // A Windows icon, centered under the account pictures, then the label.
+        private static StackPanel Labelled(string glyph, string label)
+        {
+            var icon = new TextBlock
+            {
+                Text = glyph,
+                FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
+                FontSize = 16,
+                Width = 32,
+                TextAlignment = TextAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            var text = Text(label, brush: null);
+            text.Margin = new Thickness(12, 0, 0, 0);
+            var panel = new StackPanel { Orientation = Orientation.Horizontal };
+            panel.Children.Add(icon);
+            panel.Children.Add(text);
+            return panel;
         }
 
         private static Button Command(string label, Action run, bool primary = false)
@@ -318,8 +343,21 @@ namespace Switcher
                 VerticalAlignment = VerticalAlignment.Center,
                 Child = letter
             };
+            if (badge.Picture != null)
+            {
+                icon.Child = new Border { Margin = new Thickness(2), CornerRadius = new CornerRadius(6), Background = Picture(badge.Picture) };
+            }
             DockPanel.SetDock(icon, Dock.Left);
             return icon;
+        }
+
+        private static ImageBrush Picture(byte[] png)
+        {
+            using var stream = new MemoryStream(png);
+            var image = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            var brush = new ImageBrush(image) { Stretch = Stretch.UniformToFill };
+            RenderOptions.SetBitmapScalingMode(brush, BitmapScalingMode.HighQuality);
+            return brush;
         }
 
         private static FrameworkElement Progress(string label, Thickness margin)

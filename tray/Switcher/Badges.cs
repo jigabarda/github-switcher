@@ -4,7 +4,11 @@ using System.Linq;
 
 namespace Switcher
 {
-    internal sealed record Badge(string Letter, string Color);
+    internal sealed record Badge(string Letter, string Color)
+    {
+        /// <summary>The profile picture as a PNG. The letter is shown without one.</summary>
+        public byte[]? Picture { get; init; }
+    }
 
     /// <summary>Gives each account a letter and a color. Earlier accounts keep theirs when more are added.</summary>
     internal static class Badges

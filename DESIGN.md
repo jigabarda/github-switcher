@@ -8,7 +8,7 @@
 - **Feels:** native, quiet, certain
 - **Does not feel:** branded, decorative, chatty
 - **References:** the Windows 11 volume and network flyouts (size, position, dismissal); the Windows 11 context menu (row rhythm); the Chrome profile menu (a color and an initial for each account)
-- **Signature:** the icon is the account's initial on the account's own color. When identities disagree, it splits into both colors with an exclamation mark, so the problem is visible without opening anything
+- **Signature:** the icon is the account's profile picture in a ring of the account's own color, or its initial on that color when there is no picture. When identities disagree, it splits into both colors with an exclamation mark, so the problem is visible without opening anything
 
 ## Color
 
@@ -38,6 +38,10 @@ In high-contrast mode, use the Windows system colors instead.
 - **Family:** Segoe UI Variable Text, then Segoe UI, because the app should read as part of Windows. Consolas for the sign-in code only
 - **Scale:** 12/16 second lines, 13/18 explanations and fields, 14/20 rows and headings (semibold), 28/36 sign-in code
 
+## Icons
+
+Segoe Fluent Icons, 16 px, in the text color, centered under the account pictures. They always sit beside a label.
+
 ## Space, shape, and depth
 
 - **Spacing scale:** 4, 6, 8, 10, 12
@@ -54,7 +58,7 @@ In high-contrast mode, use the Windows system colors instead.
 
 | Component | Variants | States checked | Location |
 | --- | --- | --- | --- |
-| Tray icon | account, mismatch, no account | 16, 20, 24, 32 px on dark and light taskbars | `tray/Switcher/TrayIcon.cs` |
+| Tray icon | picture, letter, mismatch, no account | 16, 20, 24, 32 px on dark and light taskbars | `tray/Switcher/TrayIcon.cs` |
 | Account row | active, other | default, hover, focus, switching, signed out | `tray/Switcher/FlyoutView.cs`, `Styles.xaml` |
 | Menu row | action, switch | default, hover, focus, on, off | `tray/Switcher/FlyoutView.cs`, `Styles.xaml` |
 | Message | mismatch, failure, first run, GitHub CLI missing, loading | with one or two buttons | `tray/Switcher/FlyoutView.cs`, `Styles.xaml` |
@@ -73,7 +77,6 @@ The program file has its own icon, a blue tile in front of an amber one, because
 ## Avoid
 
 - GitHub's logo as the app icon: it cannot show which account is active, and it is GitHub's trademark
-- Profile pictures in the tray: unreadable at 16 px
 - A separate settings window: everything fits in the menu
 
 ## Changes
@@ -82,4 +85,5 @@ The program file has its own icon, a blue tile in front of an amber one, because
 | --- | --- | --- |
 | 2026-12-26 | First version | Agreed from the tray app mockup |
 | 2026-12-26 | Added mint and pink, and the rule for shared initials | More than two accounts, and accounts that start with the same letter |
+| 2026-12-26 | Profile pictures on the icon and account rows, and Windows icons beside commands | Asked for by the owner. The color ring keeps accounts apart where a picture is hard to read at 16 px |
 | 2026-12-26 | Added the loading state and the program file icon | Needed while building |

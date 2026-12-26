@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 
@@ -37,8 +38,33 @@ namespace Switcher
                 g.FillPath(half, shape);
                 g.ResetClip();
             }
-            DrawLetter(g, mismatch ? "!" : active.Letter, size);
+            if (active.Picture != null && !mismatch)
+            {
+                DrawPicture(g, active.Picture, size);
+            }
+            else
+            {
+                DrawLetter(g, mismatch ? "!" : active.Letter, size);
+            }
             return bitmap;
+        }
+
+        // Leaves a ring of the account's color around the picture.
+        private static void DrawPicture(Graphics g, byte[] png, int size)
+        {
+            using var stream = new MemoryStream(png);
+            using var picture = Image.FromStream(stream);
+            using var scaled = new Bitmap(size, size);
+            var ring = Math.Max(1.5f, size / 12f);
+            using (var small = Graphics.FromImage(scaled))
+            {
+                small.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                small.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                small.DrawImage(picture, new RectangleF(ring, ring, size - ring * 2, size - ring * 2));
+            }
+            using var brush = new TextureBrush(scaled);
+            using var shape = Rounded(ring, size - ring * 2, size * .25f - ring / 2);
+            g.FillPath(brush, shape);
         }
 
         private static void DrawLetter(Graphics g, string letter, int size)

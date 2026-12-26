@@ -41,8 +41,28 @@ namespace Switcher.Tests
         private static readonly AccountRow[] Both = { Mara, Studio };
         private static void Nothing() { }
 
+        // A plain generated picture. Set SWITCHER_AVATAR to a file to look at a real one.
+        internal static byte[] Picture()
+        {
+            if (Environment.GetEnvironmentVariable("SWITCHER_AVATAR") is { } file)
+            {
+                return File.ReadAllBytes(file);
+            }
+            using var image = new System.Drawing.Bitmap(40, 40);
+            using var g = System.Drawing.Graphics.FromImage(image);
+            g.Clear(System.Drawing.Color.SeaGreen);
+            using var stream = new MemoryStream();
+            image.Save(stream, ImageFormat.Png);
+            return stream.ToArray();
+        }
+
         private static Dictionary<string, FlyoutModel> States() => new()
         {
+            ["pictures"] = new()
+            {
+                StartsWithWindows = true,
+                Rows = new[] { Mara with { Badge = Mara.Badge with { Picture = Picture() } }, Studio }
+            },
             ["loading"] = new() { Loading = true },
             ["menu"] = new() { Rows = Both, StartsWithWindows = true },
             ["switched"] = new() { Rows = Both, Notice = new(Tone.Success, "Pushes and commits now use mara-dev.") },
@@ -188,7 +208,7 @@ namespace Switcher.Tests
         public void Accounts_cannot_be_clicked_while_switching() => OnUiThread(() =>
         {
             var view = Show(States()["switching"], new Actions(), false);
-            Assert.IsTrue(All<Button>(view).Where(b => !Equals(b.Content, "Quit")).All(b => !b.IsEnabled));
+            Assert.IsTrue(All<Button>(view).Where(b => AutomationProperties.GetName(b) != "Quit").All(b => !b.IsEnabled));
         });
 
         [TestMethod]
@@ -233,6 +253,7 @@ namespace Switcher.Tests
                 {
                     ("one", TrayIcon.Draw(size, Sample["mara-dev"], false, null, false)),
                     ("two", TrayIcon.Draw(size, Sample["studio-lin"], false, null, false)),
+                    ("picture", TrayIcon.Draw(size, Sample["mara-dev"] with { Picture = Picture() }, false, null, false)),
                     ("mismatch", TrayIcon.Draw(size, Sample["mara-dev"], true, Sample["studio-lin"].Color, false)),
                     ("none", TrayIcon.Draw(size, null, false, null, false)),
                     ("none-light", TrayIcon.Draw(size, null, false, null, true))

@@ -21,6 +21,8 @@ namespace Switcher
 
         private readonly ProcessRunner runner = new();
         private readonly AccountService service;
+        private readonly Avatars avatars = new(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GitHubAccountSwitcher"));
         private readonly Forms.NotifyIcon icon = new();
         private readonly Flyout flyout;
         private readonly DispatcherTimer poll = new() { Interval = TimeSpan.FromMinutes(5) };
@@ -158,6 +160,8 @@ namespace Switcher
                 var (foundIssue, foundMismatch, other) = await FindIssue(found);
                 accounts = found.OrderBy(a => order.FindIndex(login => login.Equals(a.Login, StringComparison.OrdinalIgnoreCase))).ToList();
                 badges = Badges.Assign(order);
+                AddPictures();
+                LoadPictures(order);
                 names = foundNames;
                 (issue, mismatch, otherLogin) = (foundIssue, foundMismatch, other);
             }
@@ -177,6 +181,25 @@ namespace Switcher
                 issue = new Notice(Tone.Danger, "Could not read your accounts", Reason(error), new NoticeButton("Check again", Check));
             }
             loaded = true;
+        }
+
+        private void AddPictures()
+        {
+            foreach (var login in badges.Keys.ToList())
+            {
+                badges[login] = badges[login] with { Picture = avatars.Get(login) };
+            }
+        }
+
+        // Runs beside everything else, so a slow network never delays the menu.
+        private async void LoadPictures(List<string> logins)
+        {
+            var changed = await Task.WhenAll(logins.Select(avatars.Refresh));
+            if (changed.Any(c => c))
+            {
+                AddPictures();
+                Render();
+            }
         }
 
         private async Task<(Notice?, bool, string?)> FindIssue(List<Account> found)
