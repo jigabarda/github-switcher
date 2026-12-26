@@ -108,7 +108,9 @@ namespace Switcher
             var start = new ToggleButton { Content = Labelled("\uE770", "Start with Windows"), IsChecked = model.StartsWithWindows };
             start.SetResourceReference(FrameworkElement.StyleProperty, "SwitchRow");
             AutomationProperties.SetName(start, "Start with Windows");
-            start.Click += (_, _) => actions.SetStartWithWindows(start.IsChecked == true);
+            // Not Click, which assistive tools do not raise.
+            start.Checked += (_, _) => actions.SetStartWithWindows(true);
+            start.Unchecked += (_, _) => actions.SetStartWithWindows(false);
             panel.Children.Add(start);
             panel.Children.Add(MenuButton("\uE7E8", "Quit", actions.Quit, true));
             return panel;

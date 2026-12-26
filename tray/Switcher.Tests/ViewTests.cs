@@ -7,6 +7,8 @@ using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
@@ -230,6 +232,17 @@ namespace Switcher.Tests
             boxes[1].Text = " mara@example.com ";
             Click(view, "Save");
             CollectionAssert.AreEqual(new[] { "save Mara Lin mara@example.com" }, actions.Calls);
+        });
+
+        [TestMethod]
+        public void Start_switch_works_for_assistive_tools() => OnUiThread(() =>
+        {
+            var actions = new Actions();
+            var view = Show(States()["switched"], actions, false);
+            var toggle = (IToggleProvider)new ToggleButtonAutomationPeer(All<ToggleButton>(view).Single());
+            toggle.Toggle();
+            toggle.Toggle();
+            CollectionAssert.AreEqual(new[] { "start True", "start False" }, actions.Calls);
         });
 
         [TestMethod]
