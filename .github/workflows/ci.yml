@@ -1,0 +1,40 @@
+name: CI
+
+# Drafts are skipped. Marking a pull request ready for review starts CI.
+on:
+  pull_request:
+    branches: [development, main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # Windows, because the tray app uses WPF and .NET Framework.
+  checks:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Tray app. The build fails on warnings and on packages with known vulnerabilities.
+      - run: dotnet restore tray/Switcher.Tests --locked-mode
+      - run: dotnet build tray/Switcher.Tests -c Release --no-restore
+      - run: tray/Switcher.Tests/bin/Release/net48/Switcher.Tests.exe
+      # VS Code extension
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm audit --audit-level=high
